@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FRAS — Verify Identity</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #03080F;
+            color: #ffffff;
+            font-family: 'Rajdhani', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* Scan line overlay */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0, 212, 255, 0.03) 2px,
+                rgba(0, 212, 255, 0.03) 4px
+            );
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 520px;
+            text-align: center;
+        }
+
+        /* Logo */
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            color: #C8A84B;
+            letter-spacing: 4px;
+            margin-bottom: 40px;
+        }
+
+        .logo span { color: #00D4FF; }
+
+        /* Card */
+        .card {
+            border: 1px solid rgba(200, 168, 75, 0.3);
+            padding: 40px;
+            background: rgba(255,255,255,0.02);
+        }
+
+        .card h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 16px;
+            letter-spacing: 3px;
+            color: #C8A84B;
+            margin-bottom: 8px;
+        }
+
+        .card .subtitle {
+            color: rgba(255,255,255,0.4);
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        /* User info */
+        .user-info {
+            background: rgba(0, 212, 255, 0.05);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            padding: 16px 20px;
+            margin-bottom: 28px;
+            text-align: left;
+        }
+
+        .user-info p {
+            font-size: 14px;
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 4px;
+        }
+
+        .user-info strong {
+            color: #00D4FF;
+            font-size: 18px;
+        }
+
+        .user-info .award {
+            color: #00E5A0;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        /* Camera box */
+        .camera-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4/3;
+            background: #000;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        video, canvas {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        canvas { z-index: 2; }
+
+        /* Corner brackets */
+        .corner {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            z-index: 3;
+        }
+
+        .corner-tl { top: 10px; left: 10px;
+            border-top: 2px solid #C8A84B;
+            border-left: 2px solid #C8A84B; }
+        .corner-tr { top: 10px; right: 10px;
+            border-top: 2px solid #C8A84B;
+            border-right: 2px solid #C8A84B; }
+        .corner-bl { bottom: 10px; left: 10px;
+            border-bottom: 2px solid #C8A84B;
+            border-left: 2px solid #C8A84B; }
+        .corner-br { bottom: 10px; right: 10px;
+            border-bottom: 2px solid #C8A84B;
+            border-right: 2px solid #C8A84B; }
+
+        /* HUD badge */
+        .hud-badge {
+            position: absolute;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 10px;
+            letter-spacing: 2px;
+            padding: 4px 14px;
+            z-index: 4;
+            border: 1px solid;
+        }
+
+        .badge-idle    { color: #888; border-color: #888; background: rgba(0,0,0,0.6); }
+        .badge-scanning{ color: #00D4FF; border-color: #00D4FF; background: rgba(0,212,255,0.1);
+                         box-shadow: 0 0 10px rgba(0,212,255,0.4); }
+        .badge-matched { color: #00E5A0; border-color: #00E5A0; background: rgba(0,229,160,0.1);
+                         box-shadow: 0 0 10px rgba(0,229,160,0.4); }
+        .badge-failed  { color: #FF4560; border-color: #FF4560; background: rgba(255,69,96,0.1);
+                         box-shadow: 0 0 10px rgba(255,69,96,0.4); }
+
+        /* Scan line animation */
+        .scan-line {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00D4FF, transparent);
+            z-index: 3;
+            animation: scanMove 2s linear infinite;
+            display: none;
+        }
+
+        @keyframes scanMove {
+            0%   { top: 0%; opacity: 1; }
+            100% { top: 100%; opacity: 0.3; }
+        }
+
+        /* Buttons */
+        .btn {
+            width: 100%;
+            padding: 14px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+            margin-bottom: 12px;
+        }
+
+        .btn-start {
+            background: #C8A84B;
+            color: #03080F;
+            font-weight: 700;
+        }
+
+        .btn-start:hover { background: #e0bc5a; }
+
+        .btn-scan {
+            background: transparent;
+            color: #00D4FF;
+            border: 1px solid #00D4FF;
+        }
+
+        .btn-scan:hover { background: rgba(0,212,255,0.1); }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* Status message */
+        .status {
+            font-size: 14px;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 16px;
+            min-height: 20px;
+        }
+
+        /* Result card */
+        .result-card {
+            display: none;
+            padding: 24px;
+            margin-top: 20px;
+            border: 1px solid;
+            text-align: center;
+        }
+
+        .result-card.success {
+            border-color: #00E5A0;
+            background: rgba(0,229,160,0.05);
+        }
+
+        .result-card.fail {
+            border-color: #FF4560;
+            background: rgba(255,69,96,0.05);
+        }
+
+        .result-card h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .result-card.success h3 { color: #00E5A0; }
+        .result-card.fail h3    { color: #FF4560; }
+
+        .result-card p {
+            font-size: 14px;
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 16px;
+        }
+
+        .btn-download {
+            display: inline-block;
+            background: #C8A84B;
+            color: #03080F;
+            padding: 12px 32px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-decoration: none;
+            font-weight: 700;
+            transition: all 0.3s;
+        }
+
+        .btn-download:hover { background: #e0bc5a; }
+
+        /* Error page */
+        .error-box {
+            border: 1px solid #FF4560;
+            padding: 40px;
+            text-align: center;
+            background: rgba(255,69,96,0.05);
+        }
+
+        .error-box h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: #FF4560;
+            margin-bottom: 12px;
+            letter-spacing: 2px;
+        }
+
+        .error-box p {
+            color: rgba(255,255,255,0.5);
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="logo">FR<span>A</span>S</div>
+
+    {% if error %}
+    <!-- Error state -->
+    <div class="error-box">
+        <h2>INVALID QR CODE</h2>
+        <p>{{ error }}</p>
+    </div>
+
+    {% else %}
+    <!-- Verify state -->
+    <div class="card">
+        <h2>IDENTITY VERIFICATION</h2>
+        <p class="subtitle">Look into the camera to verify your face</p>
+
+        <!-- User info -->
+        <div class="user-info">
+            <p>Verifying identity for:</p>
+            <strong>{{ user.name }}</strong>
+            <p class="award">🏆 {{ user.award_title }}</p>
+        </div>
+
+        <!-- Camera -->
+        <div class="camera-wrap" id="cameraWrap">
+            <video id="video" autoplay playsinline></video>
+            <canvas id="canvas"></canvas>
+            <div class="corner corner-tl"></div>
+            <div class="corner corner-tr"></div>
+            <div class="corner corner-bl"></div>
+            <div class="corner corner-br"></div>
+            <div class="hud-badge badge-idle" id="hudBadge">IDLE</div>
+            <div class="scan-line" id="scanLine"></div>
+        </div>
+
+        <p class="status" id="statusMsg">Click "Start Camera" to begin</p>
+
+        <button class="btn btn-start" id="btnStart" onclick="startCamera()">START CAMERA</button>
+        <button class="btn btn-scan" id="btnScan" onclick="scanFace()" disabled>SCAN FACE</button>
+
+        <!-- Result -->
+        <div class="result-card" id="resultCard">
+            <h3 id="resultTitle"></h3>
+            <p id="resultMsg"></p>
+            <a id="certLink" class="btn-download" style="display:none">DOWNLOAD CERTIFICATE</a>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+<script>
+    const TOKEN = "{{ token }}";
+    let stream  = null;
+    const video  = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const ctx    = canvas.getContext("2d");
+
+    function setHud(state) {
+        const badge = document.getElementById("hudBadge");
+        badge.className = "hud-badge";
+        const scanLine = document.getElementById("scanLine");
+
+        if (state === "scanning") {
+            badge.classList.add("badge-scanning");
+            badge.textContent = "SCANNING";
+            scanLine.style.display = "block";
+        } else if (state === "matched") {
+            badge.classList.add("badge-matched");
+            badge.textContent = "MATCHED";
+            scanLine.style.display = "none";
+        } else if (state === "failed") {
+            badge.classList.add("badge-failed");
+            badge.textContent = "FAILED";
+            scanLine.style.display = "none";
+        } else {
+            badge.classList.add("badge-idle");
+            badge.textContent = "IDLE";
+            scanLine.style.display = "none";
+        }
+    }
+
+    function setStatus(msg) {
+        document.getElementById("statusMsg").textContent = msg;
+    }
+
+    async function startCamera() {
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            video.srcObject = stream;
+            document.getElementById("btnStart").disabled = true;
+            document.getElementById("btnScan").disabled  = false;
+            setHud("idle");
+            setStatus("Camera ready — click Scan Face when ready");
+        } catch (e) {
+            setStatus("Camera access denied. Please allow camera permission.");
+        }
+    }
+
+    async function scanFace() {
+        if (!stream) return;
+
+        setHud("scanning");
+        setStatus("Scanning your face...");
+        document.getElementById("btnScan").disabled = true;
+
+        // Capture frame
+        canvas.width  = video.videoWidth;
+        canvas.height = video.videoHeight;
+        ctx.drawImage(video, 0, 0);
+        const base64Image = canvas.toDataURL("image/jpeg", 0.8);
+
+        try {
+            const res = await fetch(`/api/v1/verify/${TOKEN}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ image: base64Image })
+            });
+
+            const data = await res.json();
+            const resultCard = document.getElementById("resultCard");
+            resultCard.style.display = "block";
+
+            if (data.success && data.matched) {
+                // Success
+                setHud("matched");
+                setStatus("Identity verified successfully!");
+                resultCard.className = "result-card success";
+                document.getElementById("resultTitle").textContent = "✓ IDENTITY VERIFIED";
+                document.getElementById("resultMsg").textContent =
+                    `Welcome, ${data.name}! Your certificate for "${data.award_title}" is ready.`;
+
+                // Show download button
+                const certLink = document.getElementById("certLink");
+                certLink.style.display = "inline-block";
+                certLink.href = `/certificates/${data.cert_filename}`;
+                certLink.download = data.cert_filename;
+
+                // Stop camera
+                if (stream) stream.getTracks().forEach(t => t.stop());
+
+            } else {
+                // Failed
+                setHud("failed");
+                setStatus("Verification failed. Please try again.");
+                resultCard.className = "result-card fail";
+                document.getElementById("resultTitle").textContent = "✗ NOT RECOGNIZED";
+                document.getElementById("resultMsg").textContent =
+                    data.message || "Face not recognized. Please try again.";
+
+                // Re-enable scan after 3 seconds
+                setTimeout(() => {
+                    document.getElementById("btnScan").disabled = false;
+                    resultCard.style.display = "none";
+                    setHud("idle");
+                    setStatus("Ready to scan again");
+                }, 3000);
+            }
+
+        } catch (e) {
+            setHud("failed");
+            setStatus("Error connecting to server. Please try again.");
+            document.getElementById("btnScan").disabled = false;
+        }
+    }
+</script>
+
+</body>
+</html>
