@@ -1,5 +1,6 @@
 import os
 import uuid
+import socket
 import logging
 from flask import Flask, request, jsonify, render_template, send_from_directory
 from config import SECRET_KEY, DEBUG, PORT, HOST, DB_PATH, CERT_DIR, BASE_DIR
@@ -18,6 +19,20 @@ logger = logging.getLogger(__name__)
 # --- App ---
 app = Flask(__name__)
 app.secret_key = SECRET_KEY
+
+# ─────────────────────────────────────────
+# HELPERS
+# ─────────────────────────────────────────
+
+def get_local_ip():
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(("8.8.8.8", 80))
+        ip = s.getsockname()[0]
+        s.close()
+        return ip
+    except Exception:
+        return "127.0.0.1"
 
 # ─────────────────────────────────────────
 # DATABASE
@@ -128,8 +143,8 @@ def stats():
         os.path.join(BASE_DIR, "data", "models", "lbph_model.yml")
     )
     return jsonify({
-        "total_users":  total_users,
-        "total_awards": total_awards,
+        "total_users":   total_users,
+        "total_awards":  total_awards,
         "model_trained": model_trained
     })
 
@@ -152,7 +167,8 @@ def delete_user(user_id):
         conn.close()
         return jsonify({"success": False, "message": "User not found"}), 404
     import shutil
-    face_folder = os.path.join(BASE_DIR, "data", "faces", user["name"].replace(" ", "_"))
+    face_folder = os.path.join(BASE_DIR, "data", "faces",
+                               user["name"].replace(" ", "_"))
     if os.path.exists(face_folder):
         shutil.rmtree(face_folder)
     conn.execute("DELETE FROM users WHERE id = ?", (user_id,))
@@ -171,7 +187,8 @@ def register():
         award_title  = data.get("award_title", "Outstanding Achievement").strip()
 
         if not name or not email or not base64_image:
-            return jsonify({"success": False, "message": "name, email and image are required"}), 400
+            return jsonify({"success": False,
+                            "message": "name, email and image are required"}), 400
 
         # --- Register face ---
         face_result = register_face(name=name, base64_image=base64_image)
@@ -190,8 +207,8 @@ def register():
         conn.commit()
         conn.close()
 
-        # --- Generate QR code ---
-        base_url  = request.host_url.rstrip("/")
+        # --- Generate QR code with local IP ---
+        base_url  = f"http://{get_local_ip()}:5000"
         qr_result = generate_qr(name=name, token=token, base_url=base_url)
 
         # --- Send QR code email ---
@@ -322,20 +339,6 @@ def verify(token):
         logger.error(f"Verify error: {e}")
         return jsonify({"success": False, "message": str(e)}), 500
 
-
-@app.route("/api/v1/process_frame", methods=["POST"])
-def process_frame():
-    try:
-        data         = request.get_json()
-        base64_image = data.get("image")
-        if not base64_image:
-            return jsonify({"success": False, "message": "No image provided"}), 400
-        result = verify_face(base64_image=base64_image)
-        return jsonify(result)
-    except Exception as e:
-        return jsonify({"success": False, "message": str(e)}), 500
-
-
 @app.route("/api/v1/certificate", methods=["POST"])
 def certificate():
     try:
@@ -365,17 +368,22 @@ def certificate():
         return jsonify(result)
 
     except Exception as e:
+        logger.error(f"Certificate error: {e}")
         return jsonify({"success": False, "message": str(e)}), 500
 
 
 @app.route("/api/v1/logs")
 def get_logs():
-    conn = get_db()
-    logs = conn.execute(
-        "SELECT * FROM logs ORDER BY timestamp DESC LIMIT 50"
-    ).fetchall()
-    conn.close()
-    return jsonify([dict(l) for l in logs])
+    try:
+        conn = get_db()
+        logs = conn.execute(
+            "SELECT * FROM logs ORDER BY timestamp DESC LIMIT 50"
+        ).fetchall()
+        conn.close()
+        return jsonify([dict(l) for l in logs])
+    except Exception as e:
+        logger.error(f"Logs error: {e}")
+        return jsonify([])
 
 
 # ─────────────────────────────────────────
