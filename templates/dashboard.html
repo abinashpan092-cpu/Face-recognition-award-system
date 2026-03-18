@@ -293,15 +293,6 @@
 
         .btn-red:hover { background: rgba(255,69,96,0.1); }
 
-        .btn-stop {
-            background: transparent;
-            color: #FF4560;
-            border: 1px solid #FF4560;
-            font-weight: 700;
-        }
-
-        .btn-stop:hover { background: rgba(255,69,96,0.1); }
-
         .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
         .progress-wrap {
@@ -368,7 +359,6 @@
 
         .match-card.success h4 { color: #00E5A0; }
         .match-card.fail h4    { color: #FF4560; }
-
         .match-card p { font-size: 14px; color: rgba(255,255,255,0.6); }
 
         .table-wrap { overflow-x: auto; }
@@ -453,7 +443,6 @@
             min-height: 18px;
         }
 
-        /* Camera permission info box */
         .perm-info {
             display: none;
             border: 1px solid rgba(255,69,96,0.4);
@@ -473,6 +462,14 @@
             letter-spacing: 1px;
             display: block;
             margin-bottom: 6px;
+        }
+
+        /* ── Logs ── */
+        .log-granted { color: #00E5A0; font-weight: 600; }
+        .log-denied  { color: #FF4560; font-weight: 600; }
+
+        .log-refresh-btn {
+            margin-bottom: 20px;
         }
     </style>
 </head>
@@ -508,6 +505,9 @@
         <div class="sidebar-item" onclick="switchPanel('users', this)">
             <span class="icon">👥</span> Users
         </div>
+        <div class="sidebar-item" onclick="switchPanel('logs', this)">
+            <span class="icon">📋</span> Logs
+        </div>
     </div>
 
     <div class="main">
@@ -542,7 +542,6 @@
         <div class="panel" id="panel-register">
             <div class="section-title">REGISTER FACE</div>
 
-            <!-- Camera permission error box -->
             <div class="perm-info" id="regPermInfo">
                 <span>⚠ CAMERA ACCESS DENIED</span>
                 To fix this:<br>
@@ -676,6 +675,32 @@
             </div>
         </div>
 
+        <!-- LOGS -->
+        <div class="panel" id="panel-logs">
+            <div class="section-title">VERIFICATION LOGS</div>
+            <p style="color:rgba(255,255,255,0.5); margin-bottom:20px; font-size:15px;">
+                Every face verification attempt is recorded here — granted and denied.
+            </p>
+            <button class="btn btn-cyan log-refresh-btn" onclick="loadLogs()">↻ REFRESH LOGS</button>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>NAME</th>
+                            <th>STATUS</th>
+                            <th>CONFIDENCE</th>
+                            <th>REASON</th>
+                            <th>TIMESTAMP</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logsTable">
+                        <tr><td colspan="6" style="text-align:center;color:#888;">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
     </div>
 </div>
 
@@ -697,14 +722,15 @@ function switchPanel(name, el) {
     if (el) el.classList.add("active");
     if (name === "users")    loadUsers();
     if (name === "overview") loadStats();
+    if (name === "logs")     loadLogs();
 }
 
 // ── Toast ──
 function toast(msg, type="info") {
     const wrap = document.getElementById("toastWrap");
     const t    = document.createElement("div");
-    t.className    = `toast toast-${type}`;
-    t.textContent  = msg;
+    t.className   = `toast toast-${type}`;
+    t.textContent = msg;
     wrap.appendChild(t);
     setTimeout(() => t.remove(), 3500);
 }
@@ -757,9 +783,32 @@ async function deleteUser(id) {
     if (data.success) loadUsers();
 }
 
-// ─────────────────────────────────────────
-// REGISTER CAMERA
-// ─────────────────────────────────────────
+// ── Logs ──
+async function loadLogs() {
+    try {
+        const res  = await fetch("/api/v1/logs");
+        const logs = await res.json();
+        const tbody = document.getElementById("logsTable");
+        if (!logs.length) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#888;">No logs yet</td></tr>`;
+            return;
+        }
+        tbody.innerHTML = logs.map(l => `
+            <tr>
+                <td>${l.id}</td>
+                <td style="color:#00D4FF">${l.name}</td>
+                <td>${l.status === "GRANTED"
+                    ? '<span class="log-granted">✓ GRANTED</span>'
+                    : '<span class="log-denied">✗ DENIED</span>'}</td>
+                <td style="color:#C8A84B">${parseFloat(l.confidence).toFixed(2)}</td>
+                <td style="color:rgba(255,255,255,0.5); font-size:13px;">${l.reason}</td>
+                <td style="color:rgba(255,255,255,0.4); font-size:12px;">${l.timestamp}</td>
+            </tr>
+        `).join("");
+    } catch(e) { toast("Failed to load logs", "fail"); }
+}
+
+// ── Register Camera ──
 let regStream = null;
 
 async function regStartCamera() {
@@ -771,8 +820,8 @@ async function regStartCamera() {
         const btn = document.getElementById("regBtnStart");
         btn.textContent = "STOP CAMERA";
         btn.style.background = "transparent";
-        btn.style.color = "#FF4560";
-        btn.style.border = "1px solid #FF4560";
+        btn.style.color      = "#FF4560";
+        btn.style.border     = "1px solid #FF4560";
         btn.onclick = regStopCamera;
 
         document.getElementById("regBtnCapture").disabled = false;
@@ -791,10 +840,10 @@ function regStopCamera() {
     document.getElementById("regVideo").srcObject = null;
 
     const btn = document.getElementById("regBtnStart");
-    btn.textContent = "START CAMERA";
+    btn.textContent      = "START CAMERA";
     btn.style.background = "#C8A84B";
-    btn.style.color = "#03080F";
-    btn.style.border = "none";
+    btn.style.color      = "#03080F";
+    btn.style.border     = "none";
     btn.onclick = regStartCamera;
 
     document.getElementById("regBtnCapture").disabled = true;
@@ -870,9 +919,7 @@ async function regCapture() {
     }
 }
 
-// ─────────────────────────────────────────
-// VERIFY CAMERA
-// ─────────────────────────────────────────
+// ── Verify Camera ──
 let verStream = null;
 
 async function verStartCamera() {
@@ -882,10 +929,10 @@ async function verStartCamera() {
         document.getElementById("verPermInfo").style.display = "none";
 
         const btn = document.getElementById("verBtnStart");
-        btn.textContent = "STOP CAMERA";
+        btn.textContent      = "STOP CAMERA";
         btn.style.background = "transparent";
-        btn.style.color = "#FF4560";
-        btn.style.border = "1px solid #FF4560";
+        btn.style.color      = "#FF4560";
+        btn.style.border     = "1px solid #FF4560";
         btn.onclick = verStopCamera;
 
         document.getElementById("verBtnScan").disabled = false;
@@ -904,10 +951,10 @@ function verStopCamera() {
     document.getElementById("verVideo").srcObject = null;
 
     const btn = document.getElementById("verBtnStart");
-    btn.textContent = "START CAMERA";
+    btn.textContent      = "START CAMERA";
     btn.style.background = "#C8A84B";
-    btn.style.color = "#03080F";
-    btn.style.border = "none";
+    btn.style.color      = "#03080F";
+    btn.style.border     = "none";
     btn.onclick = verStartCamera;
 
     document.getElementById("verBtnScan").disabled = true;
@@ -975,9 +1022,7 @@ async function verScan() {
     }
 }
 
-// ─────────────────────────────────────────
-// CERTIFICATE
-// ─────────────────────────────────────────
+// ── Certificate ──
 async function generateCert(sendEmail=false) {
     const name  = document.getElementById("certName").value.trim();
     const award = document.getElementById("certAward").value.trim();
@@ -1006,9 +1051,7 @@ async function generateCert(sendEmail=false) {
 
 function generateCertEmail() { generateCert(true); }
 
-// ─────────────────────────────────────────
-// TRAIN
-// ─────────────────────────────────────────
+// ── Train ──
 async function trainModel() {
     document.getElementById("trainBtn").disabled    = true;
     document.getElementById("trainBtn").textContent = "TRAINING...";

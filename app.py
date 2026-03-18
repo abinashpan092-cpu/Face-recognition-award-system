@@ -1,16 +1,14 @@
 import os
 import uuid
 import logging
-from flask import Flask, request, jsonify, render_template, send_from_directory, redirect, url_for
+from flask import Flask, request, jsonify, render_template, send_from_directory
 from config import SECRET_KEY, DEBUG, PORT, HOST, DB_PATH, CERT_DIR, BASE_DIR
 from src.send_email import send_certificate_email, send_qr_email
 from src.register_face import register_face
 from src.train_model import train_model
 from src.verify_face import verify_face
 from src.generate_certificate import generate_certificate
-from src.send_email import send_certificate_email
 from src.generate_qr import generate_qr
-
 import sqlite3
 
 # --- Logging ---
@@ -35,6 +33,7 @@ def init_db():
     logger.info("Initializing database...")
     conn = get_db()
     cursor = conn.cursor()
+
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS users (
             id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -47,6 +46,19 @@ def init_db():
             verified    INTEGER DEFAULT 0
         )
     """)
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS logs (
+            id           INTEGER PRIMARY KEY AUTOINCREMENT,
+            token        TEXT,
+            name         TEXT,
+            status       TEXT NOT NULL,
+            confidence   REAL DEFAULT 0,
+            reason       TEXT DEFAULT '',
+            timestamp    TEXT DEFAULT (datetime('now'))
+        )
+    """)
+
     conn.commit()
     conn.close()
     logger.info("Database initialized successfully.")
@@ -68,16 +80,13 @@ def dashboard():
 
 @app.route("/verify/<token>")
 def verify_qr_page(token):
-    """Page that opens when user scans QR code."""
     conn = get_db()
     user = conn.execute(
         "SELECT * FROM users WHERE token = ?", (token,)
     ).fetchone()
     conn.close()
-
     if not user:
         return render_template("verify_qr.html", error="Invalid QR code", user=None, token=token)
-
     return render_template("verify_qr.html", user=dict(user), token=token, error=None)
 
 
@@ -119,7 +128,7 @@ def stats():
         os.path.join(BASE_DIR, "data", "models", "lbph_model.yml")
     )
     return jsonify({
-        "total_users": total_users,
+        "total_users":  total_users,
         "total_awards": total_awards,
         "model_trained": model_trained
     })
@@ -142,13 +151,10 @@ def delete_user(user_id):
     if not user:
         conn.close()
         return jsonify({"success": False, "message": "User not found"}), 404
-
-    # Delete face images
     import shutil
     face_folder = os.path.join(BASE_DIR, "data", "faces", user["name"].replace(" ", "_"))
     if os.path.exists(face_folder):
         shutil.rmtree(face_folder)
-
     conn.execute("DELETE FROM users WHERE id = ?", (user_id,))
     conn.commit()
     conn.close()
@@ -157,7 +163,6 @@ def delete_user(user_id):
 
 @app.route("/api/v1/register", methods=["POST"])
 def register():
-    """Register face → generate QR → send email."""
     try:
         data         = request.get_json()
         name         = data.get("name", "").strip()
@@ -186,8 +191,8 @@ def register():
         conn.close()
 
         # --- Generate QR code ---
-        base_url   = request.host_url.rstrip("/")
-        qr_result  = generate_qr(name=name, token=token, base_url=base_url)
+        base_url  = request.host_url.rstrip("/")
+        qr_result = generate_qr(name=name, token=token, base_url=base_url)
 
         # --- Send QR code email ---
         if qr_result["success"]:
@@ -200,9 +205,9 @@ def register():
             )
 
         return jsonify({
-            "success": True,
-            "message": f"Registered successfully! QR code sent to {email}",
-            "token": token,
+            "success":    True,
+            "message":    f"Registered successfully! QR code sent to {email}",
+            "token":      token,
             "verify_url": qr_result.get("verify_url", "")
         })
 
@@ -219,7 +224,6 @@ def train():
 
 @app.route("/api/v1/verify/<token>", methods=["POST"])
 def verify(token):
-    """Verify face from QR page."""
     try:
         data         = request.get_json()
         base64_image = data.get("image")
@@ -227,7 +231,6 @@ def verify(token):
         if not base64_image:
             return jsonify({"success": False, "message": "No image provided"}), 400
 
-        # --- Get user by token ---
         conn = get_db()
         user = conn.execute(
             "SELECT * FROM users WHERE token = ?", (token,)
@@ -237,14 +240,27 @@ def verify(token):
             conn.close()
             return jsonify({"success": False, "message": "Invalid token"}), 404
 
-        # --- Verify face ---
         verify_result = verify_face(base64_image=base64_image)
 
         if not verify_result["success"]:
+            conn.execute("""
+                INSERT INTO logs (token, name, status, confidence, reason)
+                VALUES (?, ?, ?, ?, ?)
+            """, (token, user["name"], "DENIED",
+                  verify_result.get("confidence", 0),
+                  verify_result.get("message", "Verification error")))
+            conn.commit()
             conn.close()
             return jsonify(verify_result), 400
 
         if not verify_result["matched"]:
+            conn.execute("""
+                INSERT INTO logs (token, name, status, confidence, reason)
+                VALUES (?, ?, ?, ?, ?)
+            """, (token, user["name"], "DENIED",
+                  verify_result.get("confidence", 0),
+                  "Face not recognized"))
+            conn.commit()
             conn.close()
             return jsonify({
                 "success": True,
@@ -252,19 +268,24 @@ def verify(token):
                 "message": "Face not recognized. Please try again."
             })
 
-        # --- Check name matches ---
-        detected_name  = verify_result["name"]
-        expected_name  = user["name"].replace(" ", "_")
+        detected_name = verify_result["name"]
+        expected_name = user["name"].replace(" ", "_")
 
         if detected_name.lower() != expected_name.lower():
+            conn.execute("""
+                INSERT INTO logs (token, name, status, confidence, reason)
+                VALUES (?, ?, ?, ?, ?)
+            """, (token, user["name"], "DENIED",
+                  verify_result.get("confidence", 0),
+                  f"Name mismatch: detected {detected_name}"))
+            conn.commit()
             conn.close()
             return jsonify({
                 "success": True,
                 "matched": False,
-                "message": f"Face recognized but name does not match"
+                "message": "Face recognized but does not match this QR code"
             })
 
-        # --- Generate certificate ---
         cert_result = generate_certificate(
             name=user["name"],
             award_title=user["award_title"]
@@ -274,7 +295,13 @@ def verify(token):
             conn.close()
             return jsonify(cert_result), 500
 
-        # --- Update DB ---
+        conn.execute("""
+            INSERT INTO logs (token, name, status, confidence, reason)
+            VALUES (?, ?, ?, ?, ?)
+        """, (token, user["name"], "GRANTED",
+              verify_result.get("confidence", 0),
+              "Face matched successfully"))
+
         conn.execute(
             "UPDATE users SET verified = 1, cert_path = ? WHERE token = ?",
             (cert_result["cert_path"], token)
@@ -283,11 +310,11 @@ def verify(token):
         conn.close()
 
         return jsonify({
-            "success": True,
-            "matched": True,
-            "name": user["name"],
-            "award_title": user["award_title"],
-            "message": "Face verified! Certificate ready.",
+            "success":       True,
+            "matched":       True,
+            "name":          user["name"],
+            "award_title":   user["award_title"],
+            "message":       "Face verified! Certificate ready.",
             "cert_filename": cert_result["filename"]
         })
 
@@ -298,24 +325,19 @@ def verify(token):
 
 @app.route("/api/v1/process_frame", methods=["POST"])
 def process_frame():
-    """Live face detection for dashboard preview."""
     try:
         data         = request.get_json()
         base64_image = data.get("image")
-
         if not base64_image:
             return jsonify({"success": False, "message": "No image provided"}), 400
-
         result = verify_face(base64_image=base64_image)
         return jsonify(result)
-
     except Exception as e:
         return jsonify({"success": False, "message": str(e)}), 500
 
 
 @app.route("/api/v1/certificate", methods=["POST"])
 def certificate():
-    """Manually generate a certificate from dashboard."""
     try:
         data        = request.get_json()
         name        = data.get("name", "").strip()
@@ -340,11 +362,20 @@ def certificate():
                     award_title=award_title,
                     cert_path=result["cert_path"]
                 )
-
         return jsonify(result)
 
     except Exception as e:
         return jsonify({"success": False, "message": str(e)}), 500
+
+
+@app.route("/api/v1/logs")
+def get_logs():
+    conn = get_db()
+    logs = conn.execute(
+        "SELECT * FROM logs ORDER BY timestamp DESC LIMIT 50"
+    ).fetchall()
+    conn.close()
+    return jsonify([dict(l) for l in logs])
 
 
 # ─────────────────────────────────────────
