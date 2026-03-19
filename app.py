@@ -34,6 +34,11 @@ def get_local_ip():
     except Exception:
         return "127.0.0.1"
 
+# ── Paste your ngrok URL here when running ngrok ──
+# Example: NGROK_URL = "https://abc123.ngrok-free.app"
+# Leave empty "" to use local IP instead
+NGROK_URL = "https://tardy-malignly-dorothy.ngrok-free.dev"
+
 # ─────────────────────────────────────────
 # DATABASE
 # ─────────────────────────────────────────
@@ -101,8 +106,10 @@ def verify_qr_page(token):
     ).fetchone()
     conn.close()
     if not user:
-        return render_template("verify_qr.html", error="Invalid QR code", user=None, token=token)
-    return render_template("verify_qr.html", user=dict(user), token=token, error=None)
+        return render_template("verify_qr.html", error="Invalid QR code",
+                               user=None, token=token)
+    return render_template("verify_qr.html", user=dict(user),
+                           token=token, error=None)
 
 
 @app.route("/favicon.ico")
@@ -137,7 +144,9 @@ def health():
 def stats():
     conn = get_db()
     total_users  = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
-    total_awards = conn.execute("SELECT COUNT(*) FROM users WHERE verified = 1").fetchone()[0]
+    total_awards = conn.execute(
+        "SELECT COUNT(*) FROM users WHERE verified = 1"
+    ).fetchone()[0]
     conn.close()
     model_trained = os.path.exists(
         os.path.join(BASE_DIR, "data", "models", "lbph_model.yml")
@@ -162,7 +171,9 @@ def get_users():
 @app.route("/api/v1/users/<int:user_id>", methods=["DELETE"])
 def delete_user(user_id):
     conn = get_db()
-    user = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+    user = conn.execute(
+        "SELECT * FROM users WHERE id = ?", (user_id,)
+    ).fetchone()
     if not user:
         conn.close()
         return jsonify({"success": False, "message": "User not found"}), 404
@@ -177,8 +188,29 @@ def delete_user(user_id):
     return jsonify({"success": True, "message": "User deleted"})
 
 
+@app.route("/api/v1/register_image", methods=["POST"])
+def register_image():
+    """Capture one face image — call multiple times for better accuracy."""
+    try:
+        data         = request.get_json()
+        name         = data.get("name", "").strip()
+        base64_image = data.get("image")
+
+        if not name or not base64_image:
+            return jsonify({"success": False,
+                            "message": "name and image are required"}), 400
+
+        result = register_face(name=name, base64_image=base64_image)
+        return jsonify(result)
+
+    except Exception as e:
+        logger.error(f"Register image error: {e}")
+        return jsonify({"success": False, "message": str(e)}), 500
+
+
 @app.route("/api/v1/register", methods=["POST"])
 def register():
+    """Final registration — saves to DB, generates QR, sends email."""
     try:
         data         = request.get_json()
         name         = data.get("name", "").strip()
@@ -190,7 +222,7 @@ def register():
             return jsonify({"success": False,
                             "message": "name, email and image are required"}), 400
 
-        # --- Register face ---
+        # --- Register face (save one more image) ---
         face_result = register_face(name=name, base64_image=base64_image)
         if not face_result["success"]:
             return jsonify(face_result), 400
@@ -207,8 +239,9 @@ def register():
         conn.commit()
         conn.close()
 
-        # --- Generate QR code with local IP ---
-        base_url  = f"http://{get_local_ip()}:5000"
+        # --- Generate QR code ---
+        # Use ngrok URL if set, else use local IP
+        base_url  = NGROK_URL if NGROK_URL else f"http://{get_local_ip()}:5000"
         qr_result = generate_qr(name=name, token=token, base_url=base_url)
 
         # --- Send QR code email ---
@@ -246,7 +279,8 @@ def verify(token):
         base64_image = data.get("image")
 
         if not base64_image:
-            return jsonify({"success": False, "message": "No image provided"}), 400
+            return jsonify({"success": False,
+                            "message": "No image provided"}), 400
 
         conn = get_db()
         user = conn.execute(
@@ -255,7 +289,8 @@ def verify(token):
 
         if not user:
             conn.close()
-            return jsonify({"success": False, "message": "Invalid token"}), 404
+            return jsonify({"success": False,
+                            "message": "Invalid token"}), 404
 
         verify_result = verify_face(base64_image=base64_image)
 
@@ -339,6 +374,21 @@ def verify(token):
         logger.error(f"Verify error: {e}")
         return jsonify({"success": False, "message": str(e)}), 500
 
+
+@app.route("/api/v1/process_frame", methods=["POST"])
+def process_frame():
+    try:
+        data         = request.get_json()
+        base64_image = data.get("image")
+        if not base64_image:
+            return jsonify({"success": False,
+                            "message": "No image provided"}), 400
+        result = verify_face(base64_image=base64_image)
+        return jsonify(result)
+    except Exception as e:
+        return jsonify({"success": False, "message": str(e)}), 500
+
+
 @app.route("/api/v1/certificate", methods=["POST"])
 def certificate():
     try:
@@ -348,7 +398,8 @@ def certificate():
         send_email  = data.get("send_email", False)
 
         if not name:
-            return jsonify({"success": False, "message": "Name is required"}), 400
+            return jsonify({"success": False,
+                            "message": "Name is required"}), 400
 
         result = generate_certificate(name=name, award_title=award_title)
 

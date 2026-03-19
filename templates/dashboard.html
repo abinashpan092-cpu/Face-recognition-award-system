@@ -1,12 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FRAS — Dashboard</title>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap"
+        rel="stylesheet">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
         body {
             background: #03080F;
@@ -18,12 +25,12 @@
         body::after {
             content: '';
             position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            background: repeating-linear-gradient(
-                0deg, transparent, transparent 2px,
-                rgba(0,212,255,0.03) 2px, rgba(0,212,255,0.03) 4px
-            );
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px,
+                    rgba(0, 212, 255, 0.03) 2px, rgba(0, 212, 255, 0.03) 4px);
             pointer-events: none;
             z-index: 999;
         }
@@ -33,7 +40,7 @@
             justify-content: space-between;
             align-items: center;
             padding: 16px 32px;
-            border-bottom: 1px solid rgba(200,168,75,0.3);
+            border-bottom: 1px solid rgba(200, 168, 75, 0.3);
             position: sticky;
             top: 0;
             background: #03080F;
@@ -47,7 +54,9 @@
             letter-spacing: 3px;
         }
 
-        .logo span { color: #00D4FF; }
+        .logo span {
+            color: #00D4FF;
+        }
 
         .topbar-right {
             display: flex;
@@ -68,12 +77,14 @@
             letter-spacing: 2px;
             color: #C8A84B;
             text-decoration: none;
-            border: 1px solid rgba(200,168,75,0.4);
+            border: 1px solid rgba(200, 168, 75, 0.4);
             padding: 6px 16px;
             transition: all 0.3s;
         }
 
-        .back-btn:hover { background: rgba(200,168,75,0.1); }
+        .back-btn:hover {
+            background: rgba(200, 168, 75, 0.1);
+        }
 
         .layout {
             display: grid;
@@ -82,7 +93,7 @@
         }
 
         .sidebar {
-            border-right: 1px solid rgba(200,168,75,0.2);
+            border-right: 1px solid rgba(200, 168, 75, 0.2);
             padding: 32px 0;
         }
 
@@ -94,7 +105,7 @@
             cursor: pointer;
             font-size: 13px;
             letter-spacing: 2px;
-            color: rgba(255,255,255,0.4);
+            color: rgba(255, 255, 255, 0.4);
             transition: all 0.3s;
             border-left: 3px solid transparent;
             text-transform: uppercase;
@@ -102,21 +113,31 @@
 
         .sidebar-item:hover {
             color: #C8A84B;
-            background: rgba(200,168,75,0.05);
+            background: rgba(200, 168, 75, 0.05);
         }
 
         .sidebar-item.active {
             color: #C8A84B;
             border-left-color: #C8A84B;
-            background: rgba(200,168,75,0.08);
+            background: rgba(200, 168, 75, 0.08);
         }
 
-        .sidebar-item .icon { font-size: 18px; }
+        .sidebar-item .icon {
+            font-size: 18px;
+        }
 
-        .main { padding: 32px; overflow-y: auto; }
+        .main {
+            padding: 32px;
+            overflow-y: auto;
+        }
 
-        .panel { display: none; }
-        .panel.active { display: block; }
+        .panel {
+            display: none;
+        }
+
+        .panel.active {
+            display: block;
+        }
 
         .stat-cards {
             display: grid;
@@ -126,15 +147,15 @@
         }
 
         .stat-card {
-            border: 1px solid rgba(200,168,75,0.2);
+            border: 1px solid rgba(200, 168, 75, 0.2);
             padding: 24px;
-            background: rgba(255,255,255,0.02);
+            background: rgba(255, 255, 255, 0.02);
         }
 
         .stat-card .label {
             font-size: 11px;
             letter-spacing: 3px;
-            color: rgba(255,255,255,0.4);
+            color: rgba(255, 255, 255, 0.4);
             text-transform: uppercase;
             margin-bottom: 10px;
         }
@@ -147,7 +168,7 @@
 
         .stat-card .sub {
             font-size: 12px;
-            color: rgba(255,255,255,0.3);
+            color: rgba(255, 255, 255, 0.3);
             margin-top: 6px;
         }
 
@@ -158,7 +179,7 @@
             color: #C8A84B;
             margin-bottom: 20px;
             padding-bottom: 10px;
-            border-bottom: 1px solid rgba(200,168,75,0.2);
+            border-bottom: 1px solid rgba(200, 168, 75, 0.2);
         }
 
         .camera-wrap {
@@ -171,33 +192,59 @@
             overflow: hidden;
         }
 
-        video, canvas {
+        video,
+        canvas {
             position: absolute;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
             object-fit: cover;
         }
 
-        canvas { z-index: 2; }
+        canvas {
+            z-index: 2;
+        }
 
         .corner {
             position: absolute;
-            width: 20px; height: 20px;
+            width: 20px;
+            height: 20px;
             z-index: 3;
         }
 
-        .corner-tl { top:8px; left:8px;
-            border-top:2px solid #C8A84B; border-left:2px solid #C8A84B; }
-        .corner-tr { top:8px; right:8px;
-            border-top:2px solid #C8A84B; border-right:2px solid #C8A84B; }
-        .corner-bl { bottom:8px; left:8px;
-            border-bottom:2px solid #C8A84B; border-left:2px solid #C8A84B; }
-        .corner-br { bottom:8px; right:8px;
-            border-bottom:2px solid #C8A84B; border-right:2px solid #C8A84B; }
+        .corner-tl {
+            top: 8px;
+            left: 8px;
+            border-top: 2px solid #C8A84B;
+            border-left: 2px solid #C8A84B;
+        }
+
+        .corner-tr {
+            top: 8px;
+            right: 8px;
+            border-top: 2px solid #C8A84B;
+            border-right: 2px solid #C8A84B;
+        }
+
+        .corner-bl {
+            bottom: 8px;
+            left: 8px;
+            border-bottom: 2px solid #C8A84B;
+            border-left: 2px solid #C8A84B;
+        }
+
+        .corner-br {
+            bottom: 8px;
+            right: 8px;
+            border-bottom: 2px solid #C8A84B;
+            border-right: 2px solid #C8A84B;
+        }
 
         .hud-badge {
             position: absolute;
-            top: 10px; left: 50%;
+            top: 10px;
+            left: 50%;
             transform: translateX(-50%);
             font-family: 'Orbitron', sans-serif;
             font-size: 9px;
@@ -207,17 +254,38 @@
             border: 1px solid;
         }
 
-        .badge-idle     { color:#888; border-color:#888; background:rgba(0,0,0,0.6); }
-        .badge-live     { color:#00D4FF; border-color:#00D4FF; background:rgba(0,212,255,0.1);
-                          box-shadow:0 0 8px rgba(0,212,255,0.4); }
-        .badge-scanning { color:#C8A84B; border-color:#C8A84B; background:rgba(200,168,75,0.1);
-                          box-shadow:0 0 8px rgba(200,168,75,0.4); }
-        .badge-matched  { color:#00E5A0; border-color:#00E5A0; background:rgba(0,229,160,0.1);
-                          box-shadow:0 0 8px rgba(0,229,160,0.4); }
+        .badge-idle {
+            color: #888;
+            border-color: #888;
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        .badge-live {
+            color: #00D4FF;
+            border-color: #00D4FF;
+            background: rgba(0, 212, 255, 0.1);
+            box-shadow: 0 0 8px rgba(0, 212, 255, 0.4);
+        }
+
+        .badge-scanning {
+            color: #C8A84B;
+            border-color: #C8A84B;
+            background: rgba(200, 168, 75, 0.1);
+            box-shadow: 0 0 8px rgba(200, 168, 75, 0.4);
+        }
+
+        .badge-matched {
+            color: #00E5A0;
+            border-color: #00E5A0;
+            background: rgba(0, 229, 160, 0.1);
+            box-shadow: 0 0 8px rgba(0, 229, 160, 0.4);
+        }
 
         .scan-line {
             position: absolute;
-            left: 0; width: 100%; height: 2px;
+            left: 0;
+            width: 100%;
+            height: 2px;
             background: linear-gradient(90deg, transparent, #00D4FF, transparent);
             z-index: 3;
             animation: scanMove 2s linear infinite;
@@ -225,17 +293,26 @@
         }
 
         @keyframes scanMove {
-            0%   { top:0%; opacity:1; }
-            100% { top:100%; opacity:0.3; }
+            0% {
+                top: 0%;
+                opacity: 1;
+            }
+
+            100% {
+                top: 100%;
+                opacity: 0.3;
+            }
         }
 
-        .form-group { margin-bottom: 16px; }
+        .form-group {
+            margin-bottom: 16px;
+        }
 
         .form-group label {
             display: block;
             font-size: 11px;
             letter-spacing: 3px;
-            color: rgba(255,255,255,0.4);
+            color: rgba(255, 255, 255, 0.4);
             text-transform: uppercase;
             margin-bottom: 8px;
         }
@@ -243,8 +320,8 @@
         .form-group input {
             width: 100%;
             max-width: 480px;
-            background: rgba(255,255,255,0.04);
-            border: 1px solid rgba(200,168,75,0.3);
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(200, 168, 75, 0.3);
             color: #fff;
             padding: 12px 16px;
             font-family: 'Rajdhani', sans-serif;
@@ -253,7 +330,9 @@
             transition: border-color 0.3s;
         }
 
-        .form-group input:focus { border-color: #C8A84B; }
+        .form-group input:focus {
+            border-color: #C8A84B;
+        }
 
         .btn {
             padding: 12px 32px;
@@ -273,7 +352,9 @@
             font-weight: 700;
         }
 
-        .btn-gold:hover { background: #e0bc5a; }
+        .btn-gold:hover {
+            background: #e0bc5a;
+        }
 
         .btn-cyan {
             background: transparent;
@@ -281,7 +362,9 @@
             border: 1px solid #00D4FF;
         }
 
-        .btn-cyan:hover { background: rgba(0,212,255,0.1); }
+        .btn-cyan:hover {
+            background: rgba(0, 212, 255, 0.1);
+        }
 
         .btn-red {
             background: transparent;
@@ -291,15 +374,20 @@
             font-size: 11px;
         }
 
-        .btn-red:hover { background: rgba(255,69,96,0.1); }
+        .btn-red:hover {
+            background: rgba(255, 69, 96, 0.1);
+        }
 
-        .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
 
         .progress-wrap {
             width: 100%;
             max-width: 480px;
             height: 4px;
-            background: rgba(255,255,255,0.1);
+            background: rgba(255, 255, 255, 0.1);
             margin: 12px 0;
             display: none;
         }
@@ -313,7 +401,8 @@
 
         .toast-wrap {
             position: fixed;
-            bottom: 32px; right: 32px;
+            bottom: 32px;
+            right: 32px;
             z-index: 9999;
             display: flex;
             flex-direction: column;
@@ -331,13 +420,34 @@
         }
 
         @keyframes slideIn {
-            from { transform: translateX(100%); opacity: 0; }
-            to   { transform: translateX(0);    opacity: 1; }
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
         }
 
-        .toast-ok   { color:#00E5A0; border-color:#00E5A0; background:rgba(0,229,160,0.08); }
-        .toast-fail { color:#FF4560; border-color:#FF4560; background:rgba(255,69,96,0.08); }
-        .toast-info { color:#00D4FF; border-color:#00D4FF; background:rgba(0,212,255,0.08); }
+        .toast-ok {
+            color: #00E5A0;
+            border-color: #00E5A0;
+            background: rgba(0, 229, 160, 0.08);
+        }
+
+        .toast-fail {
+            color: #FF4560;
+            border-color: #FF4560;
+            background: rgba(255, 69, 96, 0.08);
+        }
+
+        .toast-info {
+            color: #00D4FF;
+            border-color: #00D4FF;
+            background: rgba(0, 212, 255, 0.08);
+        }
 
         .match-card {
             display: none;
@@ -347,8 +457,15 @@
             max-width: 480px;
         }
 
-        .match-card.success { border-color:#00E5A0; background:rgba(0,229,160,0.05); }
-        .match-card.fail    { border-color:#FF4560; background:rgba(255,69,96,0.05); }
+        .match-card.success {
+            border-color: #00E5A0;
+            background: rgba(0, 229, 160, 0.05);
+        }
+
+        .match-card.fail {
+            border-color: #FF4560;
+            background: rgba(255, 69, 96, 0.05);
+        }
 
         .match-card h4 {
             font-family: 'Orbitron', sans-serif;
@@ -357,11 +474,22 @@
             margin-bottom: 8px;
         }
 
-        .match-card.success h4 { color: #00E5A0; }
-        .match-card.fail h4    { color: #FF4560; }
-        .match-card p { font-size: 14px; color: rgba(255,255,255,0.6); }
+        .match-card.success h4 {
+            color: #00E5A0;
+        }
 
-        .table-wrap { overflow-x: auto; }
+        .match-card.fail h4 {
+            color: #FF4560;
+        }
+
+        .match-card p {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
 
         table {
             width: 100%;
@@ -373,45 +501,57 @@
             font-family: 'Orbitron', sans-serif;
             font-size: 10px;
             letter-spacing: 2px;
-            color: rgba(255,255,255,0.4);
+            color: rgba(255, 255, 255, 0.4);
             text-align: left;
             padding: 12px 16px;
-            border-bottom: 1px solid rgba(200,168,75,0.2);
+            border-bottom: 1px solid rgba(200, 168, 75, 0.2);
         }
 
         td {
             padding: 12px 16px;
-            border-bottom: 1px solid rgba(255,255,255,0.05);
-            color: rgba(255,255,255,0.7);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.7);
         }
 
-        tr:hover td { background: rgba(255,255,255,0.02); }
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
 
-        .badge-verified   { color:#00E5A0; font-size:12px; }
-        .badge-unverified { color:#888;    font-size:12px; }
+        .badge-verified {
+            color: #00E5A0;
+            font-size: 12px;
+        }
+
+        .badge-unverified {
+            color: #888;
+            font-size: 12px;
+        }
 
         .train-result {
             display: none;
-            border: 1px solid rgba(0,229,160,0.3);
+            border: 1px solid rgba(0, 229, 160, 0.3);
             padding: 20px 24px;
             margin-top: 20px;
             max-width: 480px;
-            background: rgba(0,229,160,0.03);
+            background: rgba(0, 229, 160, 0.03);
         }
 
         .train-result p {
             font-size: 15px;
-            color: rgba(255,255,255,0.7);
+            color: rgba(255, 255, 255, 0.7);
             margin-bottom: 6px;
         }
 
-        .train-result span { color: #00E5A0; font-weight: 600; }
+        .train-result span {
+            color: #00E5A0;
+            font-weight: 600;
+        }
 
         .cert-preview {
-            border: 1px solid rgba(200,168,75,0.2);
+            border: 1px solid rgba(200, 168, 75, 0.2);
             padding: 40px;
             max-width: 480px;
-            background: rgba(255,255,255,0.01);
+            background: rgba(255, 255, 255, 0.01);
             text-align: center;
             margin-bottom: 16px;
         }
@@ -438,20 +578,20 @@
 
         .status-msg {
             font-size: 13px;
-            color: rgba(255,255,255,0.4);
+            color: rgba(255, 255, 255, 0.4);
             margin: 10px 0;
             min-height: 18px;
         }
 
         .perm-info {
             display: none;
-            border: 1px solid rgba(255,69,96,0.4);
-            background: rgba(255,69,96,0.05);
+            border: 1px solid rgba(255, 69, 96, 0.4);
+            background: rgba(255, 69, 96, 0.05);
             padding: 16px 20px;
             margin-bottom: 16px;
             max-width: 480px;
             font-size: 13px;
-            color: rgba(255,255,255,0.6);
+            color: rgba(255, 255, 255, 0.6);
             line-height: 1.6;
         }
 
@@ -465,620 +605,677 @@
         }
 
         /* ── Logs ── */
-        .log-granted { color: #00E5A0; font-weight: 600; }
-        .log-denied  { color: #FF4560; font-weight: 600; }
+        .log-granted {
+            color: #00E5A0;
+            font-weight: 600;
+        }
+
+        .log-denied {
+            color: #FF4560;
+            font-weight: 600;
+        }
 
         .log-refresh-btn {
             margin-bottom: 20px;
         }
     </style>
 </head>
+
 <body>
 
-<div class="topbar">
-    <div class="logo">FR<span>A</span>S <span style="font-size:11px; color:rgba(255,255,255,0.3); letter-spacing:1px;">v3.0</span></div>
-    <div class="topbar-right">
-        <div class="clock" id="clock">00:00:00</div>
-        <a href="/" class="back-btn">← HOME</a>
-    </div>
-</div>
-
-<div class="layout">
-
-    <!-- Sidebar -->
-    <div class="sidebar">
-        <div class="sidebar-item active" onclick="switchPanel('overview', this)">
-            <span class="icon">⬡</span> Overview
-        </div>
-        <div class="sidebar-item" onclick="switchPanel('register', this)">
-            <span class="icon">📷</span> Register
-        </div>
-        <div class="sidebar-item" onclick="switchPanel('verify', this)">
-            <span class="icon">🔍</span> Verify
-        </div>
-        <div class="sidebar-item" onclick="switchPanel('certificate', this)">
-            <span class="icon">🏆</span> Certificate
-        </div>
-        <div class="sidebar-item" onclick="switchPanel('train', this)">
-            <span class="icon">🧠</span> Train Model
-        </div>
-        <div class="sidebar-item" onclick="switchPanel('users', this)">
-            <span class="icon">👥</span> Users
-        </div>
-        <div class="sidebar-item" onclick="switchPanel('logs', this)">
-            <span class="icon">📋</span> Logs
+    <div class="topbar">
+        <div class="logo">FR<span>A</span>S <span
+                style="font-size:11px; color:rgba(255,255,255,0.3); letter-spacing:1px;">v3.0</span></div>
+        <div class="topbar-right">
+            <div class="clock" id="clock">00:00:00</div>
+            <a href="/" class="back-btn">← HOME</a>
         </div>
     </div>
 
-    <div class="main">
+    <div class="layout">
 
-        <!-- OVERVIEW -->
-        <div class="panel active" id="panel-overview">
-            <div class="section-title">SYSTEM OVERVIEW</div>
-            <div class="stat-cards">
-                <div class="stat-card">
-                    <div class="label">Registered Users</div>
-                    <div class="value" id="statUsers">—</div>
-                    <div class="sub">Total faces registered</div>
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-item active" onclick="switchPanel('overview', this)">
+                <span class="icon">⬡</span> Overview
+            </div>
+            <div class="sidebar-item" onclick="switchPanel('register', this)">
+                <span class="icon">📷</span> Register
+            </div>
+            <div class="sidebar-item" onclick="switchPanel('verify', this)">
+                <span class="icon">🔍</span> Verify
+            </div>
+            <div class="sidebar-item" onclick="switchPanel('certificate', this)">
+                <span class="icon">🏆</span> Certificate
+            </div>
+            <div class="sidebar-item" onclick="switchPanel('train', this)">
+                <span class="icon">🧠</span> Train Model
+            </div>
+            <div class="sidebar-item" onclick="switchPanel('users', this)">
+                <span class="icon">👥</span> Users
+            </div>
+            <div class="sidebar-item" onclick="switchPanel('logs', this)">
+                <span class="icon">📋</span> Logs
+            </div>
+        </div>
+
+        <div class="main">
+
+            <!-- OVERVIEW -->
+            <div class="panel active" id="panel-overview">
+                <div class="section-title">SYSTEM OVERVIEW</div>
+                <div class="stat-cards">
+                    <div class="stat-card">
+                        <div class="label">Registered Users</div>
+                        <div class="value" id="statUsers">—</div>
+                        <div class="sub">Total faces registered</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">Awards Given</div>
+                        <div class="value" id="statAwards">—</div>
+                        <div class="sub">Verified & certified</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">Model Status</div>
+                        <div class="value" id="statModel" style="font-size:20px; padding-top:8px;">—</div>
+                        <div class="sub">LBPH recognizer</div>
+                    </div>
                 </div>
-                <div class="stat-card">
-                    <div class="label">Awards Given</div>
-                    <div class="value" id="statAwards">—</div>
-                    <div class="sub">Verified & certified</div>
+                <div class="section-title">QUICK ACTIONS</div>
+                <button class="btn btn-gold"
+                    onclick="switchPanel('register', document.querySelectorAll('.sidebar-item')[1])">📷 Register
+                    Face</button>
+                <button class="btn btn-cyan"
+                    onclick="switchPanel('train',    document.querySelectorAll('.sidebar-item')[4])">🧠 Train
+                    Model</button>
+                <button class="btn btn-cyan"
+                    onclick="switchPanel('verify',   document.querySelectorAll('.sidebar-item')[2])">🔍 Verify
+                    Face</button>
+            </div>
+
+            <!-- REGISTER -->
+            <div class="panel" id="panel-register">
+                <div class="section-title">REGISTER FACE</div>
+
+                <div class="perm-info" id="regPermInfo">
+                    <span>⚠ CAMERA ACCESS DENIED</span>
+                    To fix this:<br>
+                    1. Click the 🔒 lock icon in your browser address bar<br>
+                    2. Set Camera → <strong>Allow</strong><br>
+                    3. Refresh the page and try again
                 </div>
-                <div class="stat-card">
-                    <div class="label">Model Status</div>
-                    <div class="value" id="statModel" style="font-size:20px; padding-top:8px;">—</div>
-                    <div class="sub">LBPH recognizer</div>
+
+                <div class="camera-wrap">
+                    <video id="regVideo" autoplay playsinline></video>
+                    <canvas id="regCanvas"></canvas>
+                    <div class="corner corner-tl"></div>
+                    <div class="corner corner-tr"></div>
+                    <div class="corner corner-bl"></div>
+                    <div class="corner corner-br"></div>
+                    <div class="hud-badge badge-idle" id="regBadge">IDLE</div>
+                    <div class="scan-line" id="regScanLine"></div>
+                </div>
+
+                <div class="progress-wrap" id="regProgress">
+                    <div class="progress-bar" id="regProgressBar"></div>
+                </div>
+
+                <p class="status-msg" id="regStatus">Fill in details and click Start Camera</p>
+
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="regName" placeholder="Enter full name">
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="regEmail" placeholder="Enter email address">
+                </div>
+                <div class="form-group">
+                    <label>Award Title</label>
+                    <input type="text" id="regAward" placeholder="e.g. Best Student 2026"
+                        value="Outstanding Achievement">
+                </div>
+
+                <button class="btn btn-gold" id="regBtnStart" onclick="regStartCamera()">START CAMERA</button>
+                <button class="btn btn-cyan" id="regBtnCapture" onclick="regCapture()" disabled>CAPTURE &
+                    REGISTER</button>
+            </div>
+
+            <!-- VERIFY -->
+            <div class="panel" id="panel-verify">
+                <div class="section-title">VERIFY FACE</div>
+
+                <div class="perm-info" id="verPermInfo">
+                    <span>⚠ CAMERA ACCESS DENIED</span>
+                    To fix this:<br>
+                    1. Click the 🔒 lock icon in your browser address bar<br>
+                    2. Set Camera → <strong>Allow</strong><br>
+                    3. Refresh the page and try again
+                </div>
+
+                <div class="camera-wrap">
+                    <video id="verVideo" autoplay playsinline></video>
+                    <canvas id="verCanvas"></canvas>
+                    <div class="corner corner-tl"></div>
+                    <div class="corner corner-tr"></div>
+                    <div class="corner corner-bl"></div>
+                    <div class="corner corner-br"></div>
+                    <div class="hud-badge badge-idle" id="verBadge">IDLE</div>
+                    <div class="scan-line" id="verScanLine"></div>
+                </div>
+
+                <p class="status-msg" id="verStatus">Start camera and click Scan to verify</p>
+
+                <button class="btn btn-gold" id="verBtnStart" onclick="verStartCamera()">START CAMERA</button>
+                <button class="btn btn-cyan" id="verBtnScan" onclick="verScan()" disabled>SCAN FACE</button>
+
+                <div class="match-card" id="matchCard">
+                    <h4 id="matchTitle"></h4>
+                    <p id="matchMsg"></p>
                 </div>
             </div>
-            <div class="section-title">QUICK ACTIONS</div>
-            <button class="btn btn-gold" onclick="switchPanel('register', document.querySelectorAll('.sidebar-item')[1])">📷 Register Face</button>
-            <button class="btn btn-cyan" onclick="switchPanel('train',    document.querySelectorAll('.sidebar-item')[4])">🧠 Train Model</button>
-            <button class="btn btn-cyan" onclick="switchPanel('verify',   document.querySelectorAll('.sidebar-item')[2])">🔍 Verify Face</button>
+
+            <!-- CERTIFICATE -->
+            <div class="panel" id="panel-certificate">
+                <div class="section-title">GENERATE CERTIFICATE</div>
+                <div class="cert-preview">
+                    <h3>CERTIFICATE OF ACHIEVEMENT</h3>
+                    <div class="cert-name" id="prevName">— Name —</div>
+                    <div class="cert-award" id="prevAward">— Award Title —</div>
+                </div>
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="certName" placeholder="Enter name"
+                        oninput="document.getElementById('prevName').textContent = this.value || '— Name —'">
+                </div>
+                <div class="form-group">
+                    <label>Award Title</label>
+                    <input type="text" id="certAward" placeholder="e.g. Best Student 2026"
+                        oninput="document.getElementById('prevAward').textContent = this.value || '— Award Title —'">
+                </div>
+                <p class="status-msg" id="certStatus"></p>
+                <button class="btn btn-gold" onclick="generateCert()">GENERATE CERTIFICATE</button>
+                <button class="btn btn-cyan" onclick="generateCertEmail()">GENERATE + SEND EMAIL</button>
+            </div>
+
+            <!-- TRAIN -->
+            <div class="panel" id="panel-train">
+                <div class="section-title">TRAIN MODEL</div>
+                <p style="color:rgba(255,255,255,0.5); margin-bottom:24px; font-size:15px;">
+                    Train the LBPH face recognizer using all registered faces.
+                    Do this after registering new users.
+                </p>
+                <button class="btn btn-gold" id="trainBtn" onclick="trainModel()">START TRAINING</button>
+                <div class="train-result" id="trainResult">
+                    <p>People trained: <span id="trainPeople">—</span></p>
+                    <p>Images used: <span id="trainImages">—</span></p>
+                    <p>Status: <span id="trainStatus">—</span></p>
+                </div>
+            </div>
+
+            <!-- USERS -->
+            <div class="panel" id="panel-users">
+                <div class="section-title">REGISTERED USERS</div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>NAME</th>
+                                <th>EMAIL</th>
+                                <th>AWARD</th>
+                                <th>REGISTERED</th>
+                                <th>STATUS</th>
+                                <th>ACTION</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTable">
+                            <tr>
+                                <td colspan="7" style="text-align:center;color:#888;">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- LOGS -->
+            <div class="panel" id="panel-logs">
+                <div class="section-title">VERIFICATION LOGS</div>
+                <p style="color:rgba(255,255,255,0.5); margin-bottom:20px; font-size:15px;">
+                    Every face verification attempt is recorded here — granted and denied.
+                </p>
+                <button class="btn btn-cyan log-refresh-btn" onclick="loadLogs()">↻ REFRESH LOGS</button>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>NAME</th>
+                                <th>STATUS</th>
+                                <th>CONFIDENCE</th>
+                                <th>REASON</th>
+                                <th>TIMESTAMP</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logsTable">
+                            <tr>
+                                <td colspan="6" style="text-align:center;color:#888;">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
         </div>
-
-        <!-- REGISTER -->
-        <div class="panel" id="panel-register">
-            <div class="section-title">REGISTER FACE</div>
-
-            <div class="perm-info" id="regPermInfo">
-                <span>⚠ CAMERA ACCESS DENIED</span>
-                To fix this:<br>
-                1. Click the 🔒 lock icon in your browser address bar<br>
-                2. Set Camera → <strong>Allow</strong><br>
-                3. Refresh the page and try again
-            </div>
-
-            <div class="camera-wrap">
-                <video id="regVideo" autoplay playsinline></video>
-                <canvas id="regCanvas"></canvas>
-                <div class="corner corner-tl"></div>
-                <div class="corner corner-tr"></div>
-                <div class="corner corner-bl"></div>
-                <div class="corner corner-br"></div>
-                <div class="hud-badge badge-idle" id="regBadge">IDLE</div>
-                <div class="scan-line" id="regScanLine"></div>
-            </div>
-
-            <div class="progress-wrap" id="regProgress">
-                <div class="progress-bar" id="regProgressBar"></div>
-            </div>
-
-            <p class="status-msg" id="regStatus">Fill in details and click Start Camera</p>
-
-            <div class="form-group">
-                <label>Full Name</label>
-                <input type="text" id="regName" placeholder="Enter full name">
-            </div>
-            <div class="form-group">
-                <label>Email Address</label>
-                <input type="email" id="regEmail" placeholder="Enter email address">
-            </div>
-            <div class="form-group">
-                <label>Award Title</label>
-                <input type="text" id="regAward" placeholder="e.g. Best Student 2026" value="Outstanding Achievement">
-            </div>
-
-            <button class="btn btn-gold" id="regBtnStart" onclick="regStartCamera()">START CAMERA</button>
-            <button class="btn btn-cyan" id="regBtnCapture" onclick="regCapture()" disabled>CAPTURE & REGISTER</button>
-        </div>
-
-        <!-- VERIFY -->
-        <div class="panel" id="panel-verify">
-            <div class="section-title">VERIFY FACE</div>
-
-            <div class="perm-info" id="verPermInfo">
-                <span>⚠ CAMERA ACCESS DENIED</span>
-                To fix this:<br>
-                1. Click the 🔒 lock icon in your browser address bar<br>
-                2. Set Camera → <strong>Allow</strong><br>
-                3. Refresh the page and try again
-            </div>
-
-            <div class="camera-wrap">
-                <video id="verVideo" autoplay playsinline></video>
-                <canvas id="verCanvas"></canvas>
-                <div class="corner corner-tl"></div>
-                <div class="corner corner-tr"></div>
-                <div class="corner corner-bl"></div>
-                <div class="corner corner-br"></div>
-                <div class="hud-badge badge-idle" id="verBadge">IDLE</div>
-                <div class="scan-line" id="verScanLine"></div>
-            </div>
-
-            <p class="status-msg" id="verStatus">Start camera and click Scan to verify</p>
-
-            <button class="btn btn-gold" id="verBtnStart" onclick="verStartCamera()">START CAMERA</button>
-            <button class="btn btn-cyan" id="verBtnScan" onclick="verScan()" disabled>SCAN FACE</button>
-
-            <div class="match-card" id="matchCard">
-                <h4 id="matchTitle"></h4>
-                <p id="matchMsg"></p>
-            </div>
-        </div>
-
-        <!-- CERTIFICATE -->
-        <div class="panel" id="panel-certificate">
-            <div class="section-title">GENERATE CERTIFICATE</div>
-            <div class="cert-preview">
-                <h3>CERTIFICATE OF ACHIEVEMENT</h3>
-                <div class="cert-name" id="prevName">— Name —</div>
-                <div class="cert-award" id="prevAward">— Award Title —</div>
-            </div>
-            <div class="form-group">
-                <label>Full Name</label>
-                <input type="text" id="certName" placeholder="Enter name"
-                    oninput="document.getElementById('prevName').textContent = this.value || '— Name —'">
-            </div>
-            <div class="form-group">
-                <label>Award Title</label>
-                <input type="text" id="certAward" placeholder="e.g. Best Student 2026"
-                    oninput="document.getElementById('prevAward').textContent = this.value || '— Award Title —'">
-            </div>
-            <p class="status-msg" id="certStatus"></p>
-            <button class="btn btn-gold" onclick="generateCert()">GENERATE CERTIFICATE</button>
-            <button class="btn btn-cyan" onclick="generateCertEmail()">GENERATE + SEND EMAIL</button>
-        </div>
-
-        <!-- TRAIN -->
-        <div class="panel" id="panel-train">
-            <div class="section-title">TRAIN MODEL</div>
-            <p style="color:rgba(255,255,255,0.5); margin-bottom:24px; font-size:15px;">
-                Train the LBPH face recognizer using all registered faces.
-                Do this after registering new users.
-            </p>
-            <button class="btn btn-gold" id="trainBtn" onclick="trainModel()">START TRAINING</button>
-            <div class="train-result" id="trainResult">
-                <p>People trained: <span id="trainPeople">—</span></p>
-                <p>Images used:    <span id="trainImages">—</span></p>
-                <p>Status:         <span id="trainStatus">—</span></p>
-            </div>
-        </div>
-
-        <!-- USERS -->
-        <div class="panel" id="panel-users">
-            <div class="section-title">REGISTERED USERS</div>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>ID</th><th>NAME</th><th>EMAIL</th>
-                            <th>AWARD</th><th>REGISTERED</th>
-                            <th>STATUS</th><th>ACTION</th>
-                        </tr>
-                    </thead>
-                    <tbody id="usersTable">
-                        <tr><td colspan="7" style="text-align:center;color:#888;">Loading...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- LOGS -->
-        <div class="panel" id="panel-logs">
-            <div class="section-title">VERIFICATION LOGS</div>
-            <p style="color:rgba(255,255,255,0.5); margin-bottom:20px; font-size:15px;">
-                Every face verification attempt is recorded here — granted and denied.
-            </p>
-            <button class="btn btn-cyan log-refresh-btn" onclick="loadLogs()">↻ REFRESH LOGS</button>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>NAME</th>
-                            <th>STATUS</th>
-                            <th>CONFIDENCE</th>
-                            <th>REASON</th>
-                            <th>TIMESTAMP</th>
-                        </tr>
-                    </thead>
-                    <tbody id="logsTable">
-                        <tr><td colspan="6" style="text-align:center;color:#888;">Loading...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
     </div>
-</div>
 
-<div class="toast-wrap" id="toastWrap"></div>
+    <div class="toast-wrap" id="toastWrap"></div>
 
-<script>
-// ── Clock ──
-function updateClock() {
-    document.getElementById("clock").textContent = new Date().toTimeString().slice(0,8);
-}
-setInterval(updateClock, 1000);
-updateClock();
-
-// ── Panel switch ──
-function switchPanel(name, el) {
-    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-    document.querySelectorAll(".sidebar-item").forEach(s => s.classList.remove("active"));
-    document.getElementById("panel-" + name).classList.add("active");
-    if (el) el.classList.add("active");
-    if (name === "users")    loadUsers();
-    if (name === "overview") loadStats();
-    if (name === "logs")     loadLogs();
-}
-
-// ── Toast ──
-function toast(msg, type="info") {
-    const wrap = document.getElementById("toastWrap");
-    const t    = document.createElement("div");
-    t.className   = `toast toast-${type}`;
-    t.textContent = msg;
-    wrap.appendChild(t);
-    setTimeout(() => t.remove(), 3500);
-}
-
-// ── Stats ──
-async function loadStats() {
-    try {
-        const res  = await fetch("/api/v1/stats");
-        const data = await res.json();
-        document.getElementById("statUsers").textContent  = data.total_users;
-        document.getElementById("statAwards").textContent = data.total_awards;
-        document.getElementById("statModel").textContent  = data.model_trained ? "✓ READY" : "✗ UNTRAINED";
-        document.getElementById("statModel").style.color  = data.model_trained ? "#00E5A0" : "#FF4560";
-    } catch(e) { console.error(e); }
-}
-loadStats();
-setInterval(loadStats, 30000);
-
-// ── Users ──
-async function loadUsers() {
-    try {
-        const res   = await fetch("/api/v1/users");
-        const users = await res.json();
-        const tbody = document.getElementById("usersTable");
-        if (!users.length) {
-            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#888;">No users registered yet</td></tr>`;
-            return;
+    <script>
+        // ── Clock ──
+        function updateClock() {
+            document.getElementById("clock").textContent = new Date().toTimeString().slice(0, 8);
         }
-        tbody.innerHTML = users.map(u => `
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // ── Panel switch ──
+        function switchPanel(name, el) {
+            document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+            document.querySelectorAll(".sidebar-item").forEach(s => s.classList.remove("active"));
+            document.getElementById("panel-" + name).classList.add("active");
+            if (el) el.classList.add("active");
+            if (name === "users") loadUsers();
+            if (name === "overview") loadStats();
+            if (name === "logs") loadLogs();
+        }
+
+        // ── Toast ──
+        function toast(msg, type = "info") {
+            const wrap = document.getElementById("toastWrap");
+            const t = document.createElement("div");
+            t.className = `toast toast-${type}`;
+            t.textContent = msg;
+            wrap.appendChild(t);
+            setTimeout(() => t.remove(), 3500);
+        }
+
+        // ── Stats ──
+        async function loadStats() {
+            try {
+                const res = await fetch("/api/v1/stats");
+                const data = await res.json();
+                document.getElementById("statUsers").textContent = data.total_users;
+                document.getElementById("statAwards").textContent = data.total_awards;
+                document.getElementById("statModel").textContent = data.model_trained ? "✓ READY" : "✗ UNTRAINED";
+                document.getElementById("statModel").style.color = data.model_trained ? "#00E5A0" : "#FF4560";
+            } catch (e) { console.error(e); }
+        }
+        loadStats();
+        setInterval(loadStats, 30000);
+
+        // ── Users ──
+        async function loadUsers() {
+            try {
+                const res = await fetch("/api/v1/users");
+                const users = await res.json();
+                const tbody = document.getElementById("usersTable");
+                if (!users.length) {
+                    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#888;">No users registered yet</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = users.map(u => `
             <tr>
                 <td>${u.id}</td>
                 <td style="color:#00D4FF">${u.name}</td>
                 <td>${u.email}</td>
                 <td style="color:#C8A84B">${u.award_title}</td>
-                <td>${u.registered.slice(0,10)}</td>
+                <td>${u.registered.slice(0, 10)}</td>
                 <td>${u.verified
-                    ? '<span class="badge-verified">✓ VERIFIED</span>'
-                    : '<span class="badge-unverified">PENDING</span>'}</td>
+                        ? '<span class="badge-verified">✓ VERIFIED</span>'
+                        : '<span class="badge-unverified">PENDING</span>'}</td>
                 <td><button class="btn btn-red" onclick="deleteUser(${u.id})">DELETE</button></td>
             </tr>
         `).join("");
-    } catch(e) { toast("Failed to load users", "fail"); }
-}
-
-async function deleteUser(id) {
-    if (!confirm("Delete this user?")) return;
-    const res  = await fetch(`/api/v1/users/${id}`, { method: "DELETE" });
-    const data = await res.json();
-    toast(data.message, data.success ? "ok" : "fail");
-    if (data.success) loadUsers();
-}
-
-// ── Logs ──
-async function loadLogs() {
-    try {
-        const res  = await fetch("/api/v1/logs");
-        const logs = await res.json();
-        const tbody = document.getElementById("logsTable");
-        if (!logs.length) {
-            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#888;">No logs yet</td></tr>`;
-            return;
+            } catch (e) { toast("Failed to load users", "fail"); }
         }
-        tbody.innerHTML = logs.map(l => `
+
+        async function deleteUser(id) {
+            if (!confirm("Delete this user?")) return;
+            const res = await fetch(`/api/v1/users/${id}`, { method: "DELETE" });
+            const data = await res.json();
+            toast(data.message, data.success ? "ok" : "fail");
+            if (data.success) loadUsers();
+        }
+
+        // ── Logs ──
+        async function loadLogs() {
+            try {
+                const res = await fetch("/api/v1/logs");
+                const logs = await res.json();
+                const tbody = document.getElementById("logsTable");
+                if (!logs.length) {
+                    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#888;">No logs yet</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = logs.map(l => `
             <tr>
                 <td>${l.id}</td>
                 <td style="color:#00D4FF">${l.name}</td>
                 <td>${l.status === "GRANTED"
-                    ? '<span class="log-granted">✓ GRANTED</span>'
-                    : '<span class="log-denied">✗ DENIED</span>'}</td>
+                        ? '<span class="log-granted">✓ GRANTED</span>'
+                        : '<span class="log-denied">✗ DENIED</span>'}</td>
                 <td style="color:#C8A84B">${parseFloat(l.confidence).toFixed(2)}</td>
                 <td style="color:rgba(255,255,255,0.5); font-size:13px;">${l.reason}</td>
                 <td style="color:rgba(255,255,255,0.4); font-size:12px;">${l.timestamp}</td>
             </tr>
         `).join("");
-    } catch(e) { toast("Failed to load logs", "fail"); }
-}
-
-// ── Register Camera ──
-let regStream = null;
-
-async function regStartCamera() {
-    try {
-        regStream = await navigator.mediaDevices.getUserMedia({ video: true });
-        document.getElementById("regVideo").srcObject = regStream;
-        document.getElementById("regPermInfo").style.display = "none";
-
-        const btn = document.getElementById("regBtnStart");
-        btn.textContent = "STOP CAMERA";
-        btn.style.background = "transparent";
-        btn.style.color      = "#FF4560";
-        btn.style.border     = "1px solid #FF4560";
-        btn.onclick = regStopCamera;
-
-        document.getElementById("regBtnCapture").disabled = false;
-        setRegBadge("live");
-        document.getElementById("regStatus").textContent = "Camera ready — click Capture & Register";
-    } catch(e) {
-        document.getElementById("regPermInfo").style.display = "block";
-        document.getElementById("regStatus").textContent = "Camera access denied";
-        toast("Camera access denied — see instructions above", "fail");
-    }
-}
-
-function regStopCamera() {
-    if (regStream) regStream.getTracks().forEach(t => t.stop());
-    regStream = null;
-    document.getElementById("regVideo").srcObject = null;
-
-    const btn = document.getElementById("regBtnStart");
-    btn.textContent      = "START CAMERA";
-    btn.style.background = "#C8A84B";
-    btn.style.color      = "#03080F";
-    btn.style.border     = "none";
-    btn.onclick = regStartCamera;
-
-    document.getElementById("regBtnCapture").disabled = true;
-    setRegBadge("idle");
-    document.getElementById("regStatus").textContent = "Camera stopped — click Start Camera to restart";
-}
-
-function setRegBadge(state) {
-    const badge    = document.getElementById("regBadge");
-    const scanLine = document.getElementById("regScanLine");
-    badge.className = "hud-badge";
-    if (state === "live")     { badge.classList.add("badge-live");     badge.textContent="LIVE";     scanLine.style.display="none";  }
-    if (state === "scanning") { badge.classList.add("badge-scanning"); badge.textContent="SCANNING"; scanLine.style.display="block"; }
-    if (state === "idle")     { badge.classList.add("badge-idle");     badge.textContent="IDLE";     scanLine.style.display="none";  }
-}
-
-async function regCapture() {
-    const name  = document.getElementById("regName").value.trim();
-    const email = document.getElementById("regEmail").value.trim();
-    const award = document.getElementById("regAward").value.trim();
-
-    if (!name || !email) { toast("Name and email are required", "fail"); return; }
-
-    const video  = document.getElementById("regVideo");
-    const canvas = document.getElementById("regCanvas");
-    const ctx    = canvas.getContext("2d");
-    canvas.width  = video.videoWidth;
-    canvas.height = video.videoHeight;
-    ctx.drawImage(video, 0, 0);
-    const image = canvas.toDataURL("image/jpeg", 0.8);
-
-    setRegBadge("scanning");
-    document.getElementById("regStatus").textContent  = "Registering...";
-    document.getElementById("regBtnCapture").disabled = true;
-
-    const prog = document.getElementById("regProgress");
-    const bar  = document.getElementById("regProgressBar");
-    prog.style.display = "block";
-    let pct = 0;
-    const interval = setInterval(() => {
-        pct = Math.min(pct + 10, 90);
-        bar.style.width = pct + "%";
-    }, 150);
-
-    try {
-        const res  = await fetch("/api/v1/register", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ name, email, image, award_title: award })
-        });
-        const data = await res.json();
-        clearInterval(interval);
-        bar.style.width = "100%";
-
-        if (data.success) {
-            toast(`Registered! QR sent to ${email}`, "ok");
-            document.getElementById("regStatus").textContent = `✓ Registered! QR code sent to ${email}`;
-            regStopCamera();
-            loadStats();
-        } else {
-            toast(data.message, "fail");
-            document.getElementById("regStatus").textContent = data.message;
-            setRegBadge("live");
-            document.getElementById("regBtnCapture").disabled = false;
+            } catch (e) { toast("Failed to load logs", "fail"); }
         }
-        setTimeout(() => { prog.style.display="none"; bar.style.width="0%"; }, 1000);
 
-    } catch(e) {
-        clearInterval(interval);
-        toast("Registration failed", "fail");
-        document.getElementById("regBtnCapture").disabled = false;
-        setRegBadge("live");
-    }
-}
+        // ── Register Camera ──
+        let regStream = null;
 
-// ── Verify Camera ──
-let verStream = null;
+        async function regStartCamera() {
+            try {
+                regStream = await navigator.mediaDevices.getUserMedia({ video: true });
+                document.getElementById("regVideo").srcObject = regStream;
+                document.getElementById("regPermInfo").style.display = "none";
 
-async function verStartCamera() {
-    try {
-        verStream = await navigator.mediaDevices.getUserMedia({ video: true });
-        document.getElementById("verVideo").srcObject = verStream;
-        document.getElementById("verPermInfo").style.display = "none";
+                const btn = document.getElementById("regBtnStart");
+                btn.textContent = "STOP CAMERA";
+                btn.style.background = "transparent";
+                btn.style.color = "#FF4560";
+                btn.style.border = "1px solid #FF4560";
+                btn.onclick = regStopCamera;
 
-        const btn = document.getElementById("verBtnStart");
-        btn.textContent      = "STOP CAMERA";
-        btn.style.background = "transparent";
-        btn.style.color      = "#FF4560";
-        btn.style.border     = "1px solid #FF4560";
-        btn.onclick = verStopCamera;
+                document.getElementById("regBtnCapture").disabled = false;
+                setRegBadge("live");
+                document.getElementById("regStatus").textContent = "Camera ready — click Capture & Register";
+            } catch (e) {
+                document.getElementById("regPermInfo").style.display = "block";
+                document.getElementById("regStatus").textContent = "Camera access denied";
+                toast("Camera access denied — see instructions above", "fail");
+            }
+        }
 
-        document.getElementById("verBtnScan").disabled = false;
-        setVerBadge("live");
-        document.getElementById("verStatus").textContent = "Camera ready — click Scan Face";
-    } catch(e) {
-        document.getElementById("verPermInfo").style.display = "block";
-        document.getElementById("verStatus").textContent = "Camera access denied";
-        toast("Camera access denied — see instructions above", "fail");
-    }
-}
+        function regStopCamera() {
+            if (regStream) regStream.getTracks().forEach(t => t.stop());
+            regStream = null;
+            document.getElementById("regVideo").srcObject = null;
 
-function verStopCamera() {
-    if (verStream) verStream.getTracks().forEach(t => t.stop());
-    verStream = null;
-    document.getElementById("verVideo").srcObject = null;
+            const btn = document.getElementById("regBtnStart");
+            btn.textContent = "START CAMERA";
+            btn.style.background = "#C8A84B";
+            btn.style.color = "#03080F";
+            btn.style.border = "none";
+            btn.onclick = regStartCamera;
 
-    const btn = document.getElementById("verBtnStart");
-    btn.textContent      = "START CAMERA";
-    btn.style.background = "#C8A84B";
-    btn.style.color      = "#03080F";
-    btn.style.border     = "none";
-    btn.onclick = verStartCamera;
+            document.getElementById("regBtnCapture").disabled = true;
+            setRegBadge("idle");
+            document.getElementById("regStatus").textContent = "Camera stopped — click Start Camera to restart";
+        }
 
-    document.getElementById("verBtnScan").disabled = true;
-    document.getElementById("matchCard").style.display = "none";
-    setVerBadge("idle");
-    document.getElementById("verStatus").textContent = "Camera stopped";
-}
+        function setRegBadge(state) {
+            const badge = document.getElementById("regBadge");
+            const scanLine = document.getElementById("regScanLine");
+            badge.className = "hud-badge";
+            if (state === "live") { badge.classList.add("badge-live"); badge.textContent = "LIVE"; scanLine.style.display = "none"; }
+            if (state === "scanning") { badge.classList.add("badge-scanning"); badge.textContent = "SCANNING"; scanLine.style.display = "block"; }
+            if (state === "idle") { badge.classList.add("badge-idle"); badge.textContent = "IDLE"; scanLine.style.display = "none"; }
+        }
 
-function setVerBadge(state) {
-    const badge    = document.getElementById("verBadge");
-    const scanLine = document.getElementById("verScanLine");
-    badge.className = "hud-badge";
-    if (state === "live")     { badge.classList.add("badge-live");     badge.textContent="LIVE";     scanLine.style.display="none";  }
-    if (state === "scanning") { badge.classList.add("badge-scanning"); badge.textContent="SCANNING"; scanLine.style.display="block"; }
-    if (state === "matched")  { badge.classList.add("badge-matched");  badge.textContent="MATCHED";  scanLine.style.display="none";  }
-    if (state === "idle")     { badge.classList.add("badge-idle");     badge.textContent="IDLE";     scanLine.style.display="none";  }
-}
+        async function regCapture() {
+            const name = document.getElementById("regName").value.trim();
+            const email = document.getElementById("regEmail").value.trim();
+            const award = document.getElementById("regAward").value.trim();
 
-async function verScan() {
-    const video  = document.getElementById("verVideo");
-    const canvas = document.getElementById("verCanvas");
-    const ctx    = canvas.getContext("2d");
-    canvas.width  = video.videoWidth;
-    canvas.height = video.videoHeight;
-    ctx.drawImage(video, 0, 0);
-    const image = canvas.toDataURL("image/jpeg", 0.8);
+            if (!name || !email) { toast("Name and email are required", "fail"); return; }
 
-    setVerBadge("scanning");
-    document.getElementById("verStatus").textContent  = "Scanning...";
-    document.getElementById("verBtnScan").disabled    = true;
+            const video = document.getElementById("regVideo");
+            const canvas = document.getElementById("regCanvas");
+            const ctx = canvas.getContext("2d");
 
-    try {
-        const res  = await fetch("/api/v1/process_frame", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ image })
-        });
-        const data = await res.json();
-        const card = document.getElementById("matchCard");
-        card.style.display = "block";
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0);
+            const image = canvas.toDataURL("image/jpeg", 0.8);
 
-        if (data.matched) {
-            setVerBadge("matched");
-            card.className = "match-card success";
-            document.getElementById("matchTitle").textContent = "✓ FACE RECOGNIZED";
-            document.getElementById("matchMsg").textContent   = `Matched: ${data.name} (confidence: ${data.confidence})`;
-            document.getElementById("verStatus").textContent  = "Face recognized!";
-            toast(`Matched: ${data.name}`, "ok");
-        } else {
-            setVerBadge("live");
-            card.className = "match-card fail";
-            document.getElementById("matchTitle").textContent = "✗ NOT RECOGNIZED";
-            document.getElementById("matchMsg").textContent   = data.message;
-            document.getElementById("verStatus").textContent  = "Not recognized — try again";
-            toast("Face not recognized", "fail");
-            setTimeout(() => {
+            setRegBadge("scanning");
+            document.getElementById("regBtnCapture").disabled = true;
+
+            const prog = document.getElementById("regProgress");
+            const bar = document.getElementById("regProgressBar");
+            prog.style.display = "block";
+
+            try {
+                const res = await fetch("/api/v1/register_image", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name, email, image, award_title: award })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    const pct = (data.image_count / 10) * 100;
+                    bar.style.width = pct + "%";
+                    document.getElementById("regStatus").textContent =
+                        `✓ Image ${data.image_count}/10 captured — ${data.max_reached ? "Done! Click Register" : "Click Capture again for better accuracy"}`;
+
+                    if (data.max_reached) {
+                        // All images captured — now register to DB
+                        await regFinalSubmit(name, email, award, image);
+                    } else {
+                        setRegBadge("live");
+                        document.getElementById("regBtnCapture").disabled = false;
+                        document.getElementById("regBtnCapture").textContent =
+                            `CAPTURE ${data.image_count + 1}/10`;
+                    }
+                } else {
+                    toast(data.message, "fail");
+                    document.getElementById("regStatus").textContent = data.message;
+                    setRegBadge("live");
+                    document.getElementById("regBtnCapture").disabled = false;
+                }
+
+            } catch (e) {
+                toast("Capture failed", "fail");
+                document.getElementById("regBtnCapture").disabled = false;
+                setRegBadge("live");
+            }
+        }
+
+        async function regFinalSubmit(name, email, award, image) {
+            document.getElementById("regStatus").textContent = "Registering & sending QR...";
+            setRegBadge("scanning");
+
+            try {
+                const res = await fetch("/api/v1/register", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name, email, image, award_title: award })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    toast(`Registered! QR sent to ${email}`, "ok");
+                    document.getElementById("regStatus").textContent =
+                        `✓ Registered with 10 images! QR sent to ${email}`;
+                    regStopCamera();
+                    document.getElementById("regBtnCapture").textContent = "CAPTURE & REGISTER";
+                    loadStats();
+                } else {
+                    toast(data.message, "fail");
+                    document.getElementById("regStatus").textContent = data.message;
+                    setRegBadge("live");
+                    document.getElementById("regBtnCapture").disabled = false;
+                }
+            } catch (e) {
+                toast("Registration failed", "fail");
+            }
+        }
+
+        // ── Verify Camera ──
+        let verStream = null;
+
+        async function verStartCamera() {
+            try {
+                verStream = await navigator.mediaDevices.getUserMedia({ video: true });
+                document.getElementById("verVideo").srcObject = verStream;
+                document.getElementById("verPermInfo").style.display = "none";
+
+                const btn = document.getElementById("verBtnStart");
+                btn.textContent = "STOP CAMERA";
+                btn.style.background = "transparent";
+                btn.style.color = "#FF4560";
+                btn.style.border = "1px solid #FF4560";
+                btn.onclick = verStopCamera;
+
                 document.getElementById("verBtnScan").disabled = false;
-                card.style.display = "none";
-            }, 2500);
+                setVerBadge("live");
+                document.getElementById("verStatus").textContent = "Camera ready — click Scan Face";
+            } catch (e) {
+                document.getElementById("verPermInfo").style.display = "block";
+                document.getElementById("verStatus").textContent = "Camera access denied";
+                toast("Camera access denied — see instructions above", "fail");
+            }
         }
-    } catch(e) {
-        toast("Scan failed", "fail");
-        document.getElementById("verBtnScan").disabled = false;
-        setVerBadge("live");
-    }
-}
 
-// ── Certificate ──
-async function generateCert(sendEmail=false) {
-    const name  = document.getElementById("certName").value.trim();
-    const award = document.getElementById("certAward").value.trim();
-    if (!name) { toast("Name is required", "fail"); return; }
+        function verStopCamera() {
+            if (verStream) verStream.getTracks().forEach(t => t.stop());
+            verStream = null;
+            document.getElementById("verVideo").srcObject = null;
 
-    document.getElementById("certStatus").textContent = "Generating...";
+            const btn = document.getElementById("verBtnStart");
+            btn.textContent = "START CAMERA";
+            btn.style.background = "#C8A84B";
+            btn.style.color = "#03080F";
+            btn.style.border = "none";
+            btn.onclick = verStartCamera;
 
-    try {
-        const res  = await fetch("/api/v1/certificate", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ name, award_title: award, send_email: sendEmail })
-        });
-        const data = await res.json();
-
-        if (data.success) {
-            toast("Certificate generated!", "ok");
-            document.getElementById("certStatus").textContent = `✓ Ready: ${data.filename}`;
-            window.open(`/certificates/${data.filename}`, "_blank");
-        } else {
-            toast(data.message, "fail");
-            document.getElementById("certStatus").textContent = data.message;
+            document.getElementById("verBtnScan").disabled = true;
+            document.getElementById("matchCard").style.display = "none";
+            setVerBadge("idle");
+            document.getElementById("verStatus").textContent = "Camera stopped";
         }
-    } catch(e) { toast("Generation failed", "fail"); }
-}
 
-function generateCertEmail() { generateCert(true); }
-
-// ── Train ──
-async function trainModel() {
-    document.getElementById("trainBtn").disabled    = true;
-    document.getElementById("trainBtn").textContent = "TRAINING...";
-    toast("Training started...", "info");
-
-    try {
-        const res    = await fetch("/api/v1/train", { method: "POST" });
-        const data   = await res.json();
-        const result = document.getElementById("trainResult");
-        result.style.display = "block";
-
-        if (data.success) {
-            document.getElementById("trainPeople").textContent = data.people_count;
-            document.getElementById("trainImages").textContent = data.image_count;
-            document.getElementById("trainStatus").textContent = "✓ Model trained successfully";
-            toast("Model trained successfully!", "ok");
-            loadStats();
-        } else {
-            document.getElementById("trainStatus").textContent = "✗ " + data.message;
-            toast(data.message, "fail");
+        function setVerBadge(state) {
+            const badge = document.getElementById("verBadge");
+            const scanLine = document.getElementById("verScanLine");
+            badge.className = "hud-badge";
+            if (state === "live") { badge.classList.add("badge-live"); badge.textContent = "LIVE"; scanLine.style.display = "none"; }
+            if (state === "scanning") { badge.classList.add("badge-scanning"); badge.textContent = "SCANNING"; scanLine.style.display = "block"; }
+            if (state === "matched") { badge.classList.add("badge-matched"); badge.textContent = "MATCHED"; scanLine.style.display = "none"; }
+            if (state === "idle") { badge.classList.add("badge-idle"); badge.textContent = "IDLE"; scanLine.style.display = "none"; }
         }
-    } catch(e) { toast("Training failed", "fail"); }
 
-    document.getElementById("trainBtn").disabled    = false;
-    document.getElementById("trainBtn").textContent = "START TRAINING";
-}
-</script>
+        async function verScan() {
+            const video = document.getElementById("verVideo");
+            const canvas = document.getElementById("verCanvas");
+            const ctx = canvas.getContext("2d");
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0);
+            const image = canvas.toDataURL("image/jpeg", 0.8);
+
+            setVerBadge("scanning");
+            document.getElementById("verStatus").textContent = "Scanning...";
+            document.getElementById("verBtnScan").disabled = true;
+
+            try {
+                const res = await fetch("/api/v1/process_frame", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ image })
+                });
+                const data = await res.json();
+                const card = document.getElementById("matchCard");
+                card.style.display = "block";
+
+                if (data.matched) {
+                    setVerBadge("matched");
+                    card.className = "match-card success";
+                    document.getElementById("matchTitle").textContent = "✓ FACE RECOGNIZED";
+                    document.getElementById("matchMsg").textContent = `Matched: ${data.name} (confidence: ${data.confidence})`;
+                    document.getElementById("verStatus").textContent = "Face recognized!";
+                    toast(`Matched: ${data.name}`, "ok");
+                } else {
+                    setVerBadge("live");
+                    card.className = "match-card fail";
+                    document.getElementById("matchTitle").textContent = "✗ NOT RECOGNIZED";
+                    document.getElementById("matchMsg").textContent = data.message;
+                    document.getElementById("verStatus").textContent = "Not recognized — try again";
+                    toast("Face not recognized", "fail");
+                    setTimeout(() => {
+                        document.getElementById("verBtnScan").disabled = false;
+                        card.style.display = "none";
+                    }, 2500);
+                }
+            } catch (e) {
+                toast("Scan failed", "fail");
+                document.getElementById("verBtnScan").disabled = false;
+                setVerBadge("live");
+            }
+        }
+
+        // ── Certificate ──
+        async function generateCert(sendEmail = false) {
+            const name = document.getElementById("certName").value.trim();
+            const award = document.getElementById("certAward").value.trim();
+            if (!name) { toast("Name is required", "fail"); return; }
+
+            document.getElementById("certStatus").textContent = "Generating...";
+
+            try {
+                const res = await fetch("/api/v1/certificate", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name, award_title: award, send_email: sendEmail })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    toast("Certificate generated!", "ok");
+                    document.getElementById("certStatus").textContent = `✓ Ready: ${data.filename}`;
+                    window.open(`/certificates/${data.filename}`, "_blank");
+                } else {
+                    toast(data.message, "fail");
+                    document.getElementById("certStatus").textContent = data.message;
+                }
+            } catch (e) { toast("Generation failed", "fail"); }
+        }
+
+        function generateCertEmail() { generateCert(true); }
+
+        // ── Train ──
+        async function trainModel() {
+            document.getElementById("trainBtn").disabled = true;
+            document.getElementById("trainBtn").textContent = "TRAINING...";
+            toast("Training started...", "info");
+
+            try {
+                const res = await fetch("/api/v1/train", { method: "POST" });
+                const data = await res.json();
+                const result = document.getElementById("trainResult");
+                result.style.display = "block";
+
+                if (data.success) {
+                    document.getElementById("trainPeople").textContent = data.people_count;
+                    document.getElementById("trainImages").textContent = data.image_count;
+                    document.getElementById("trainStatus").textContent = "✓ Model trained successfully";
+                    toast("Model trained successfully!", "ok");
+                    loadStats();
+                } else {
+                    document.getElementById("trainStatus").textContent = "✗ " + data.message;
+                    toast(data.message, "fail");
+                }
+            } catch (e) { toast("Training failed", "fail"); }
+
+            document.getElementById("trainBtn").disabled = false;
+            document.getElementById("trainBtn").textContent = "START TRAINING";
+        }
+    </script>
 
 </body>
+
 </html>
